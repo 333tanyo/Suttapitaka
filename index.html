@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Early Buddhist Sutta Reader</title>
-<meta name="theme-color" content="#8b4513">
-<link rel="manifest" href="manifest.json">
+<script>
+  window.onerror = function(msg, url, line) {
+    alert("App Error: " + msg + "\nLine: " + line);
+  };
+</script>
 <style>
   :root {
     --bg: #f7f4ee; --card: #ffffff; --text: #1f1e1b; --muted: #6b655c;
@@ -39,12 +42,6 @@
     width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--card); color: var(--text);
   }
-  .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-  .pill {
-    padding: 5px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-  }
-  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .item {
     background: var(--card); border: 1px solid var(--border); border-radius: 10px;
     padding: 12px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;
@@ -52,7 +49,6 @@
   .item-main { flex: 1; min-width: 0; }
   .item-id { font-weight: 700; font-size: 14px; color: var(--accent); text-transform: uppercase; }
   .item-title { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { font-size: 11px; font-weight: 700; color: var(--ok); border: 1px solid var(--ok); border-radius: 6px; padding: 2px 6px; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; }
   .tab { flex: 1; text-align: center; padding: 8px 6px; font-size: 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; }
   .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
@@ -60,14 +56,14 @@
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 16px; font-size: 16px;
   }
-  .reader-box h2, .reader-box h3 { color: var(--accent); margin-top: 1.2em; margin-bottom: 0.4em; line-height: 1.3; }
+  .reader-box h2, .reader-box h3 { color: var(--accent); margin-top: 1.2em; margin-bottom: 0.4em; }
   .reader-box h2 { font-size: 1.2em; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
   .reader-box p { margin: 0.7em 0; }
   .reader-box ul { padding-left: 20px; }
   .pali-line { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
   .seg-id { font-size: 11px; color: var(--muted); display: block; }
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
     display: none; align-items: center; justify-content: center; padding: 12px;
   }
   .modal {
@@ -91,15 +87,55 @@
 
 <div id="browseView" class="container">
   <div class="search-row">
-    <input id="q" type="search" placeholder="Type Sutta ID (e.g. mn1, an9.42, sn56.11, dn22)..." onkeydown="if(event.key==='Enter') quickOpen()">
+    <input id="q" type="search" placeholder="Type Sutta ID (e.g. mn1, an9.42, sn56.11)..." onkeydown="if(event.key==='Enter') quickOpen()">
     <button class="primary" onclick="quickOpen()">Go</button>
   </div>
-  <div class="pills">
-    <button class="pill active" onclick="setQuickGroup('common')">Popular Suttas</button>
-    <button class="pill" onclick="setQuickGroup('saved')">★ Saved Translations</button>
+  <div class="status">Tap any sutta below or type an ID above to read:</div>
+  
+  <div id="suttaList">
+    <div class="item" onclick="openSutta('mn131')">
+      <div class="item-main">
+        <div class="item-id">MN 131</div>
+        <div class="item-title">Bhaddekarattasutta: One Fine Night</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('sn56.11')">
+      <div class="item-main">
+        <div class="item-id">SN 56.11</div>
+        <div class="item-title">Dhammacakkappavattanasutta: Setting the Wheel in Motion</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('an9.42')">
+      <div class="item-main">
+        <div class="item-id">AN 9.42</div>
+        <div class="item-title">Sambādhasutta: Confinement</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('mn10')">
+      <div class="item-main">
+        <div class="item-id">MN 10</div>
+        <div class="item-title">Satipaṭṭhānasutta: The Foundations of Sati</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('mn1')">
+      <div class="item-main">
+        <div class="item-id">MN 1</div>
+        <div class="item-title">Mūlapariyāyasutta: The Root of All Things</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('sn12.2')">
+      <div class="item-main">
+        <div class="item-id">SN 12.2</div>
+        <div class="item-title">Vibhaṅgasutta: Analysis of Dependent Origination</div>
+      </div>
+    </div>
+    <div class="item" onclick="openSutta('dn22')">
+      <div class="item-main">
+        <div class="item-id">DN 22</div>
+        <div class="item-title">Mahāsatipaṭṭhānasutta: The Great Discourse on Sati</div>
+      </div>
+    </div>
   </div>
-  <div class="status" id="browseStatus">Select or type a sutta ID to read & translate:</div>
-  <div id="suttaList"></div>
 </div>
 
 <div id="readerView" class="container hidden">
@@ -125,30 +161,28 @@
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong style="font-size:17px;">Settings</strong>
-      <button onclick="closeSettings()">Close</button>
+      <button onclick="closeSettings()">✕</button>
     </div>
     
     <div class="field">
       <label>AI Translation Provider</label>
       <select id="cfgProvider" onchange="toggleProviderFields()">
-        <option value="gemini">Google Gemini (Free API)</option>
-        <option value="openai">OpenAI / Groq / OpenRouter</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI / Groq</option>
       </select>
     </div>
 
-    <!-- Gemini Section -->
     <div id="geminiFields">
       <div class="field">
-        <label>Google Gemini API Key (<a href="https://aistudio.google.com" target="_blank" style="color:var(--accent);">Get free key</a>)</label>
+        <label>Google Gemini API Key</label>
         <input id="cfgGeminiKey" type="password" placeholder="AIza...">
       </div>
       <div class="field">
         <label>Gemini Model</label>
-        <input id="cfgGeminiModel" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash">
+        <input id="cfgGeminiModel" type="text" value="gemini-2.5-flash">
       </div>
     </div>
 
-    <!-- OpenAI Section -->
     <div id="openaiFields" class="hidden">
       <div class="field">
         <label>API Key</label>
@@ -156,158 +190,60 @@
       </div>
       <div class="field">
         <label>Model</label>
-        <input id="cfgOpenAIModel" type="text" value="gpt-4o-mini" placeholder="gpt-4o-mini">
+        <input id="cfgOpenAIModel" type="text" value="gpt-4o-mini">
       </div>
       <div class="field">
-        <label>Base URL (Default: OpenAI; or use Groq: https://api.groq.com/openai/v1)</label>
-        <input id="cfgOpenAIBaseUrl" type="text" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1">
+        <label>Base URL</label>
+        <input id="cfgOpenAIBaseUrl" type="text" value="https://api.openai.com/v1">
       </div>
     </div>
 
     <div class="field">
-      <label>Translation Prompt (Preserved Rules)</label>
-      <textarea id="cfgPrompt" rows="8"></textarea>
+      <label>Translation Rules / System Prompt</label>
+      <textarea id="cfgPrompt" rows="6"></textarea>
     </div>
-    <button class="primary" style="width:100%;" onclick="saveSettings()">Save Settings</button>
+    <button class="primary" style="width:100%; padding:12px;" onclick="saveSettings()">Save Settings</button>
   </div>
 </div>
 
 <script>
-const DEFAULT_PROMPT = `Provide two distinct English translations of the Pali sutta provided by the user, plus a concluding review, strictly following every instruction below.
-
-Output MUST use these exact top-level Markdown headings:
+const DEFAULT_PROMPT = `Provide two distinct English translations of the Pali sutta, plus a concluding review, strictly following every instruction:
+Output MUST use these exact headings:
 ## Translation 1: Literal & Analytical
 ## Translation 2: Readable & Idiomatic
 ## Review: Interesting, Unusual & Nuanced Parts
 
----
-### Translation 1: Literal & Analytical
-- Translate as literally as possible, preserving Pali word order and sentence structure.
-- Keep the vocative address "Bhikkhus."
-- Do not add sub-headings inside Translation 1 unless reflecting Pali section markers.
+Translation 1: Translate literally, keep Pali word order, keep vocative "Bhikkhus."
+Translation 2: Natural fluid English, no abbreviated sentences, add subheadings, omit repetitive "Bhikkhus", remove verse numbers, keep Pali idioms.
 
-### Translation 2: Readable & Idiomatic
-- Include the Sutta Number and Title at the top.
-- Provide a version that is natural and fluid in standard English, yet as close to the literal translation as possible.
-- Do NOT abbreviate or skip repetitive sentences.
-- Add clear sub-headings for easy navigation.
-- Maintain all untranslated Pali terms from the guidelines below.
-- Omit the repetitive vocative "Bhikkhus."
-- Remove verse numberings. Maintain all Pali idioms.
-- For Pali words with multiple common meanings (not on the Untranslated list), provide the phenomenological translation and list alternatives in brackets [ ] immediately after.
+Mandatory Guidelines:
+1. Strict Untranslated Terms: Do NOT translate these or give brackets: anicca, ariyasāvako, citta, jhāna (jhana), mano, samatha, saṅkhāra (sankhara), sati, upādāna, vicāra (vicara), vipassanā (vipassana), vitakka, yoniso, yonisomanasikāra, brahma, phassa, mettā, karuṇā, muditā, upekkhā, brahmavihārā, dukkha, sukha, asubha, brahmacariya, samaṇa, sīlabbataparāmāsa, samādhi, attavāda, ekaggatā, parimukhaṁ, sāmañña, avijjā, jhāyatha, adhicitta, bhāvanā, viveka, passaddho, kāma, somanassa, domanassa, bhikkhu, nibbāna, kasiṇa, Tathāgata, anattā, dhammā, khanti, appossukko, nekkhamma, anāmisa, upadhi, paṭigha, cetaso.
+2. Specific Renderings: punabbhava: renewed being | vedanā: feeling | samāhita: settled | Bhagavā: Buddha | bhava: being | vibhava: non-being | kāya: body | rāga: passion | taṇhā: craving | vīriya: effort | pīti: joy | pema: affection | iñjita: unstable | kamma: action | lobha: greed | dosa: aversion | moha: delusion | kodha: anger | nimitta: sign | paṭisaṅkhā: reflection | cāga: relinquishment | Evaṁ me sutaṁ: Thus have I heard | So satova assasati satova passasati: with sati he breathes in, with sati he breathes out | oḷārikaṁ: coarse | ānāpānassati: breathing-sati | anupādāna: without upadana | kulaputta: a young man of a respectable family | kāsāyāni vatthāni: Kāsāya robes | Kusala: beneficial | akusala: unbeneficial | adhivāseti: consents | Anupassī: discerning | Abhidhamma: Higher Dhamma | netaṁ mama, nesohamasmi, na meso attā: Not-mine, Not-I am, Not-my self.
+3. Standard Formulas: Use early sutta formulas for Jhānas and Dependent Origination verbatim.
+4. Review: Conclude with the most interesting, unusual, and nuanced parts.`;
 
----
-### General Translation Guidelines (Mandatory)
-1. Strict Untranslated Terms (keep in Pali):
-anicca, ariyasāvako, citta, jhāna (jhana), mano, samatha, saṅkhāra (sankhara), sati, upādāna, vicāra (vicara), vipassanā (vipassana), vitakka, yoniso, yonisomanasikāra, brahma, phassa, mettā, karuṇā, muditā, upekkhā, brahmavihārā, dukkha, sukha, asubha, brahmacariya, samaṇa, sīlabbataparāmāsa, samādhi, attavāda, ekaggatā, parimukhaṁ, sāmañña, avijjā, jhāyatha, adhicitta, bhāvanā, viveka, passaddho, kāma, somanassa, domanassa, bhikkhu, nibbāna, kasiṇa, Tathāgata, anattā, dhammā, khanti, appossukko, nekkhamma, anāmisa, upadhi, paṭigha, cetaso.
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { return null; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, val); } catch(e) {}
+}
 
-2. Strict Prohibition:
-Do NOT provide English glosses or translations for the Untranslated Terms list.
+if (safeGet("dark") === "1") document.body.classList.add("dark");
+function toggleDark() {
+  document.body.classList.toggle("dark");
+  safeSet("dark", document.body.classList.contains("dark") ? "1" : "0");
+}
 
-3. Specific English Renderings:
-- punabbhava: renewed being | vedanā: feeling | samāhita: settled | Bhagavā: Buddha | bhava: being | vibhava: non-being | kāya: body | rāga: passion | taṇhā: craving | vīriya: effort | pīti: joy | pema: affection | iñjita: unstable | kamma: action | lobha: greed | dosa: aversion | moha: delusion | kodha: anger | nimitta: sign | paṭisaṅkhā: reflection | cāga: relinquishment | Evaṁ me sutaṁ: Thus have I heard | So satova assasati satova passasati: with sati he breathes in, with sati he breathes out | oḷārikaṁ: coarse | ānāpānassati: breathing-sati | anupādāna: without upadana | kulaputta: a young man of a respectable family | kāsāyāni vatthāni: Kāsāya robes | Kusala: beneficial | akusala: unbeneficial | adhivāseti: consents | Anupassī: discerning | Abhidhamma: Higher Dhamma | netaṁ mama, nesohamasmi, na meso attā: Not-mine, Not-I am, Not-my self.
-
-4. Standard Formulas (Jhānas & Dependent Origination): Follow early sutta formulas verbatim.
-5. Quality Control: Revert any mistakenly translated untranslated terms back to Pali.
-6. Strict Constraints: No later commentaries, no Abhidhamma or Visuddhimagga interpretations.
-7. Concluding Review: Review the sutta again, highlighting the most interesting, unusual, and nuanced parts without technical linguistic jargon.`;
-
-const POPULAR_SUTTAS = [
-  { id: "mn131", title: "Bhaddekarattasutta: One Fine Night" },
-  { id: "sn56.11", title: "Dhammacakkappavattanasutta: Setting the Wheel in Motion" },
-  { id: "an9.42", title: "Sambādhasutta: Confinement" },
-  { id: "mn10", title: "Satipaṭṭhānasutta: The Foundations of Sati" },
-  { id: "mn1", title: "Mūlapariyāyasutta: The Root of All Things" },
-  { id: "sn12.2", title: "Vibhaṅgasutta: Analysis of Dependent Origination" },
-  { id: "mn20", title: "Vitakkasaṇṭhānasutta: The Stilling of Thoughts" },
-  { id: "dn22", title: "Mahāsatipaṭṭhānasutta: The Great Discourse on Sati" },
-  { id: "an3.65", title: "Kesamuttisutta (Kālāmasutta)" },
-  { id: "dhp1-20", title: "Dhammapada: Yamakavagga (Pairs)" }
-];
-
-let currentGroup = "common";
 let currentSutta = null;
 let currentTab = "t2";
 
-if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
-function toggleDark() {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("dark", document.body.classList.contains("dark") ? "1" : "0");
-}
-
-function setQuickGroup(grp) {
-  currentGroup = grp;
-  document.querySelectorAll(".pills .pill").forEach((p, idx) => p.classList.toggle("active", (grp === 'common' && idx === 0) || (grp === 'saved' && idx === 1)));
-  renderBrowseList();
-}
-
-function getSavedKeys() {
-  const keys = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k.startsWith("tr_")) keys.push(k.replace("tr_", ""));
-  }
-  return keys;
-}
-
-function renderBrowseList() {
-  const list = document.getElementById("suttaList");
-  list.innerHTML = "";
-  if (currentGroup === "common") {
-    POPULAR_SUTTAS.forEach(s => {
-      const isSaved = Boolean(localStorage.getItem("tr_" + s.id));
-      const el = document.createElement("div");
-      el.className = "item";
-      el.onclick = () => openSutta(s.id);
-      el.innerHTML = `
-        <div class="item-main">
-          <div class="item-id">${s.id.toUpperCase()}</div>
-          <div class="item-title">${s.title}</div>
-        </div>
-        ${isSaved ? '<span class="badge">SAVED</span>' : ''}
-      `;
-      list.appendChild(el);
-    });
-  } else {
-    const saved = getSavedKeys();
-    if (saved.length === 0) {
-      list.innerHTML = `<div class="status">No saved translations yet. Translate any sutta to see it here!</div>`;
-      return;
-    }
-    saved.forEach(id => {
-      const el = document.createElement("div");
-      el.className = "item";
-      el.onclick = () => openSutta(id);
-      el.innerHTML = `
-        <div class="item-main">
-          <div class="item-id">${id.toUpperCase()}</div>
-          <div class="item-title">Locally Saved Translation</div>
-        </div>
-        <span class="badge">SAVED</span>
-      `;
-      list.appendChild(el);
-    });
-  }
-}
-
 function quickOpen() {
-  const q = document.getElementById("q").value.trim().toLowerCase().replace(/\s+/g, "");
-  if (!q) return;
-  openSutta(q);
+  const val = document.getElementById("q").value.trim().toLowerCase().replace(/\s+/g, "");
+  if (val) openSutta(val);
 }
 
-// Fetch sutta directly from SuttaCentral's Bilara API
-async function fetchSuttaPali(suttaId) {
-  const cleanId = suttaId.toLowerCase().trim();
-  const url = `https://suttacentral.net/api/bilarasuttas/${cleanId}/sujato?lang=en`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not load "${cleanId}" from SuttaCentral. Check the ID spelling.`);
-  const data = await res.json();
-  const rootObj = data.root_text || {};
-  if (Object.keys(rootObj).length === 0) throw new Error(`No Pali root text found for "${cleanId}".`);
-  return rootObj;
-}
-
+// Loads sutta text directly via SuttaCentral CDN
 async function openSutta(id) {
   document.getElementById("browseView").classList.add("hidden");
   document.getElementById("readerView").classList.remove("hidden");
@@ -317,12 +253,18 @@ async function openSutta(id) {
   document.getElementById("readerBox").innerHTML = "Fetching Pali text from SuttaCentral...";
 
   try {
-    const segments = await fetchSuttaPali(id);
-    const saved = localStorage.getItem("tr_" + id);
+    const cleanId = id.toLowerCase().trim();
+    const res = await fetch(`https://suttacentral.net/api/bilarasuttas/${cleanId}/sujato?lang=en`);
+    if (!res.ok) throw new Error("Could not find sutta ID: " + cleanId);
+    const data = await res.json();
+    const segs = data.root_text || {};
+    if (Object.keys(segs).length === 0) throw new Error("No Pali text available for " + cleanId);
+
+    const saved = safeGet("tr_" + cleanId);
     const parsed = saved ? JSON.parse(saved) : null;
     currentSutta = {
-      id: id,
-      segments: segments,
+      id: cleanId,
+      segments: segs,
       translation: parsed ? parsed.translation : null,
       model: parsed ? parsed.model : null
     };
@@ -339,18 +281,17 @@ function showBrowse() {
   document.getElementById("browseView").classList.remove("hidden");
   document.getElementById("backBtn").classList.add("hidden");
   document.getElementById("hdrTitle").textContent = "Pali Sutta Reader";
-  renderBrowseList();
 }
 
 function splitSections(md) {
-  const idx1 = md.search(/^##\s*Translation 1/im);
-  const idx2 = md.search(/^##\s*Translation 2/im);
-  const idx3 = md.search(/^##\s*Review/im);
-  if (idx1 === -1 || idx2 === -1) return null;
+  const i1 = md.search(/^##\s*Translation 1/im);
+  const i2 = md.search(/^##\s*Translation 2/im);
+  const i3 = md.search(/^##\s*Review/im);
+  if (i1 === -1 || i2 === -1) return null;
   return {
-    t1: md.slice(idx1, idx2).trim(),
-    t2: idx3 !== -1 ? md.slice(idx2, idx3).trim() : md.slice(idx2).trim(),
-    rev: idx3 !== -1 ? md.slice(idx3).trim() : ""
+    t1: md.slice(i1, i2).trim(),
+    t2: i3 !== -1 ? md.slice(i2, i3).trim() : md.slice(i2).trim(),
+    rev: i3 !== -1 ? md.slice(i3).trim() : ""
   };
 }
 
@@ -362,7 +303,7 @@ function setTab(tab, el) {
 }
 
 function renderCurrent() {
-  const hasTr = Boolean(currentSutta.translation);
+  const hasTr = Boolean(currentSutta && currentSutta.translation);
   document.getElementById("tabs").classList.toggle("hidden", !hasTr);
   document.getElementById("copyBtn").classList.toggle("hidden", !hasTr);
   document.getElementById("dlBtn").classList.toggle("hidden", !hasTr);
@@ -429,8 +370,143 @@ async function translateCurrent() {
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || "Gemini API error " + res.status);
+      if (!res.ok) throw new Error(data.error?.message || "Gemini error " + res.status);
       trText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join("\n").trim();
     } else {
       const baseUrl = (cfg.openai_base_url || "https://api.openai.com/v1").replace(/\/+$/, "");
-      const res = await fetch(`${base
+      const res = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${cfg.openai_key}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            { role: "system", content: cfg.prompt || DEFAULT_PROMPT },
+            { role: "user", content: userPrompt }
+          ],
+          temperature: 0.2
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "OpenAI error " + res.status);
+      trText = data.choices?.[0]?.message?.content?.trim();
+    }
+
+    if (!trText) throw new Error("Empty response received from translation API.");
+
+    currentSutta.translation = trText;
+    currentSutta.model = model;
+    safeSet("tr_" + currentSutta.id, JSON.stringify({
+      id: currentSutta.id,
+      translation: trText,
+      model: model
+    }));
+
+    currentTab = "t2";
+    renderCurrent();
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = currentSutta.translation ? "Re-translate Sutta" : "Translate Sutta";
+  }
+}
+
+function copyMarkdown() {
+  if (!currentSutta?.translation) return;
+  navigator.clipboard.writeText(currentSutta.translation);
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy", 1500);
+}
+
+function downloadTxt() {
+  if (!currentSutta?.translation) return;
+  const blob = new Blob([currentSutta.translation], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentSutta.id}_translation.txt`;
+  a.click();
+}
+
+function getConfig() {
+  try { return JSON.parse(safeGet("app_config") || "{}"); } catch(e) { return {}; }
+}
+
+function toggleProviderFields() {
+  const p = document.getElementById("cfgProvider").value;
+  document.getElementById("geminiFields").classList.toggle("hidden", p !== "gemini");
+  document.getElementById("openaiFields").classList.toggle("hidden", p !== "openai");
+}
+
+function openSettings() {
+  const cfg = getConfig();
+  document.getElementById("cfgProvider").value = cfg.provider || "gemini";
+  document.getElementById("cfgGeminiKey").value = cfg.gemini_key || "";
+  document.getElementById("cfgGeminiModel").value = cfg.gemini_model || "gemini-2.5-flash";
+  document.getElementById("cfgOpenAIKey").value = cfg.openai_key || "";
+  document.getElementById("cfgOpenAIModel").value = cfg.openai_model || "gpt-4o-mini";
+  document.getElementById("cfgOpenAIBaseUrl").value = cfg.openai_base_url || "https://api.openai.com/v1";
+  document.getElementById("cfgPrompt").value = cfg.prompt || DEFAULT_PROMPT;
+  toggleProviderFields();
+  document.getElementById("settingsModal").style.display = "flex";
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").style.display = "none";
+}
+
+function saveSettings() {
+  const cfg = {
+    provider: document.getElementById("cfgProvider").value,
+    gemini_key: document.getElementById("cfgGeminiKey").value.trim(),
+    gemini_model: document.getElementById("cfgGeminiModel").value.trim(),
+    openai_key: document.getElementById("cfgOpenAIKey").value.trim(),
+    openai_model: document.getElementById("cfgOpenAIModel").value.trim(),
+    openai_base_url: document.getElementById("cfgOpenAIBaseUrl").value.trim(),
+    prompt: document.getElementById("cfgPrompt").value
+  };
+  safeSet("app_config", JSON.stringify(cfg));
+  closeSettings();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderMarkdown(md) {
+  const lines = esc(md).split(/\r?\n/);
+  let out = "", inList = false;
+  for (let line of lines) {
+    line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+    if (/^###\s+/.test(line)) {
+      if (inList) { out += "</ul>"; inList = false; }
+      out += `<h3>${line.replace(/^###\s+/, "")}</h3>`;
+    } else if (/^##\s+/.test(line)) {
+      if (inList) { out += "</ul>"; inList = false; }
+      out += `<h2>${line.replace(/^##\s+/, "")}</h2>`;
+    } else if (/^#\s+/.test(line)) {
+      if (inList) { out += "</ul>"; inList = false; }
+      out += `<h2>${line.replace(/^#\s+/, "")}</h2>`;
+    } else if (/^[-*]\s+/.test(line)) {
+      if (!inList) { out += "<ul>"; inList = true; }
+      out += `<li>${line.replace(/^[-*]\s+/, "")}</li>`;
+    } else if (/^---+$/.test(line.trim())) {
+      if (inList) { out += "</ul>"; inList = false; }
+      out += "<hr>";
+    } else if (!line.trim()) {
+      if (inList) { out += "</ul>"; inList = false; }
+    } else {
+      if (inList) { out += "</ul>"; inList = false; }
+      out += `<p>${line}</p>`;
+    }
+  }
+  if (inList) out += "</ul>";
+  return out;
+}
+</script>
+</body>
+</html>
