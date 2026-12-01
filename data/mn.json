@@ -1,0 +1,15 @@
+{
+  "mn1": {
+    "title": "Mūlapariyāyasutta",
+    "segments": {
+      "mn1:1.1": "Evaṁ me sutaṁ...",
+      "mn1:1.2": "Ekaṁ samayaṁ..."
+    },
+    "translation": "## Translation 1: Literal & Analytical\n\nYour translation goes here.\n\n## Translation 2: Readable & Idiomatic\n\nYour readable translation goes here.\n\n## Review: Interesting, Unusual & Nuanced Parts\n\nYour review goes here."
+  },
+  "mn2": {
+    "title": "Sabbāsavasutta",
+    "segments": {},
+    "translation": "Your translation goes here."
+  }
+}
